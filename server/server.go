@@ -16,6 +16,11 @@ type server struct {
 	httpServer *http.Server
 }
 
+type Route struct {
+	Path string
+	Handler http.Handler
+}
+
 // New builds an HTTP server that serves handler at servicePath.
 // The caller owns the Server and must call the returned cleanup function on process exit.
 func New(
@@ -23,6 +28,7 @@ func New(
 	log logger.Logger,
 	servicePath ServicePath,
 	handler http.Handler,
+	routes ...Route,
 ) (Server, func(), error) {
 	if err := cfg.validate(); err != nil {
 		return nil, nil, err
@@ -40,6 +46,9 @@ func New(
 	}
 
 	mux := http.NewServeMux()
+	for _, route := range routes {
+		mux.Handle(route.Path, route.Handler)
+	}
 	mux.Handle(servicePath.String(), handler)
 
 	s := &server{
