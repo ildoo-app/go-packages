@@ -14,10 +14,11 @@ const HeaderStoreID = "Ildoo-Store-Id"
 
 // Message is the domain payload plus metadata used to build events.v1.Event.
 type Message struct {
-	// EventType is the subject without the entity id, for example "orders.order.placed".
+	// EventType is the subject without merchant/entity ids, for example "orders.order.placed".
 	EventType string
 	EntityID  string
-	// MerchantID is empty only for platform-level events.
+	// MerchantID is inserted after the domain in the subject when set.
+	// Empty only for platform-level events.
 	MerchantID string
 	StoreID    string
 	// ActorType defaults to SYSTEM when empty.

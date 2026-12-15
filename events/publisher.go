@@ -45,7 +45,7 @@ func (p *publisher) Publish(ctx context.Context, msg Message) error {
 		return fmt.Errorf("events: payload is required")
 	}
 
-	subject, err := subjectFromEventType(msg.EventType, msg.EntityID)
+	subject, err := subjectFromEventType(msg.EventType, msg.EntityID, msg.MerchantID)
 	if err != nil {
 		return fmt.Errorf("events: build subject: %w", err)
 	}
