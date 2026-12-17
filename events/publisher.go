@@ -21,17 +21,12 @@ type publisher struct {
 }
 
 // New builds a JetStream Publisher that wraps payloads in events.v1.Event.
-func New(conn *nats.Conn, ids idgen.Generator) (Publisher, error) {
-	if conn == nil {
-		return nil, fmt.Errorf("events: nats conn is nil")
+func New(js jetstream.JetStream, ids idgen.Generator) (Publisher, error) {
+	if js == nil {
+		return nil, fmt.Errorf("events: jetstream is nil")
 	}
 	if ids == nil {
 		return nil, fmt.Errorf("events: id generator is nil")
-	}
-
-	js, err := jetstream.New(conn)
-	if err != nil {
-		return nil, fmt.Errorf("create jetstream context: %w", err)
 	}
 
 	return &publisher{js: js, ids: ids}, nil
