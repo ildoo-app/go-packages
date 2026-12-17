@@ -12,6 +12,10 @@ var ServerProvider = wire.NewSet(
 	server.New,
 )
 
+// ServiceMountFields extracts Path and Handler from a ServiceMount for server.New.
+var ServiceMountFields = wire.FieldsOf(new(*server.ServiceMount), "Path", "Handler")
+
+
 func NewServerConfig(cfg config.Server) *server.Config {
 	return &server.Config{
 		Port:            cfg.Port,
