@@ -17,9 +17,9 @@ func TestNewRejectsInvalidConfig(t *testing.T) {
 	t.Parallel()
 
 	log := testLogger(t)
-	handler := http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})
+	mount := NewServiceMount("/svc/", http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 
-	_, _, err := New(nil, log, "/svc/", handler)
+	_, _, err := New(nil, log, mount)
 	if err == nil {
 		t.Fatal("expected validation error")
 	}
@@ -28,17 +28,26 @@ func TestNewRejectsInvalidConfig(t *testing.T) {
 func TestNewRejectsNilLogger(t *testing.T) {
 	t.Parallel()
 
-	handler := http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})
-	_, _, err := New(&Config{}, nil, "/svc/", handler)
+	mount := NewServiceMount("/svc/", http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	_, _, err := New(&Config{}, nil, mount)
 	if err == nil || !strings.Contains(err.Error(), "logger is nil") {
 		t.Fatalf("got %v, want logger is nil", err)
+	}
+}
+
+func TestNewRejectsNilMount(t *testing.T) {
+	t.Parallel()
+
+	_, _, err := New(&Config{}, testLogger(t), nil)
+	if err == nil || !strings.Contains(err.Error(), "service mount is nil") {
+		t.Fatalf("got %v, want service mount is nil", err)
 	}
 }
 
 func TestNewRejectsNilHandler(t *testing.T) {
 	t.Parallel()
 
-	_, _, err := New(&Config{}, testLogger(t), "/svc/", nil)
+	_, _, err := New(&Config{}, testLogger(t), &ServiceMount{Path: "/svc/"})
 	if err == nil || !strings.Contains(err.Error(), "handler is nil") {
 		t.Fatalf("got %v, want handler is nil", err)
 	}
@@ -61,7 +70,7 @@ func TestNewRejectsBadServicePath(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(string(tt.path), func(t *testing.T) {
 			t.Parallel()
-			_, _, err := New(&Config{}, log, tt.path, handler)
+			_, _, err := New(&Config{}, log, &ServiceMount{Path: tt.path, Handler: handler})
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 				t.Fatalf("got %v, want error containing %q", err, tt.wantErr)
 			}
@@ -79,11 +88,11 @@ func TestStartAndShutdown(t *testing.T) {
 		ShutdownTimeout: time.Second,
 	}
 
-	handler := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	mount := NewServiceMount("/svc/", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
-	})
+	}))
 
-	s, cleanup, err := New(cfg, testLogger(t), "/svc/", handler)
+	s, cleanup, err := New(cfg, testLogger(t), mount)
 	if err != nil {
 		t.Fatal(err)
 	}

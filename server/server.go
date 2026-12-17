@@ -21,13 +21,12 @@ type Route struct {
 	Handler http.Handler
 }
 
-// New builds an HTTP server that serves handler at servicePath.
+// New builds an HTTP server that serves mount, plus any optional extra routes.
 // The caller owns the Server and must call the returned cleanup function on process exit.
 func New(
 	cfg *Config,
 	log logger.Logger,
-	servicePath ServicePath,
-	handler http.Handler,
+	mount *ServiceMount,
 	routes ...Route,
 ) (Server, func(), error) {
 	if err := cfg.validate(); err != nil {
@@ -38,10 +37,13 @@ func New(
 	if log == nil {
 		return nil, nil, errors.New("server: logger is nil")
 	}
-	if handler == nil {
+	if mount == nil {
+		return nil, nil, errors.New("server: service mount is nil")
+	}
+	if mount.Handler == nil {
 		return nil, nil, errors.New("server: handler is nil")
 	}
-	if err := servicePath.validate(); err != nil {
+	if err := mount.Path.validate(); err != nil {
 		return nil, nil, err
 	}
 
@@ -49,7 +51,7 @@ func New(
 	for _, route := range routes {
 		mux.Handle(route.Path, route.Handler)
 	}
-	mux.Handle(servicePath.String(), handler)
+	mux.Handle(mount.Path.String(), mount.Handler)
 
 	s := &server{
 		cfg: cfg,
