@@ -39,3 +39,10 @@ type NATS struct {
 	User     string `mapstructure:"user"`
 	Password string `mapstructure:"password"`
 }
+
+// Redis holds Redis connection settings from YAML.
+type Redis struct {
+	Host     string `mapstructure:"host"`
+	Port     int    `mapstructure:"port"`
+	Password string `mapstructure:"password"`
+}
